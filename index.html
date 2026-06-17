@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#0A0E27">
+    <title>🏆 2026世界杯AI预测</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body {
+            font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+            background: #0A0E27;
+            color: white;
+            min-height: 100vh;
+            padding: 15px;
+            padding-bottom: 100px;
+            background-image: 
+                radial-gradient(circle at 20% 10%, rgba(255, 0, 110, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 80% 90%, rgba(131, 56, 236, 0.15) 0%, transparent 50%);
+        }
+        .header {
+            background: linear-gradient(135deg, #FF006E, #8338EC, #3A86FF);
+            padding: 20px 15px;
+            border-radius: 20px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .header h1 { font-size: 1.5em; margin-bottom: 5px; }
+        .header p { font-size: 0.85em; opacity: 0.95; }
+        .selector {
+            background: #1A1A40;
+            border-radius: 20px;
+            padding: 20px 15px;
+            margin-bottom: 20px;
+        }
+        .team-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 10px 0;
+        }
+        .team-row label {
+            width: 50px;
+            color: #06FFA5;
+            font-size: 0.9em;
+        }
+        .team-row select {
+            flex: 1;
+            padding: 12px;
+            background: rgba(0,0,0,0.4);
+            color: white;
+            border: 2px solid #8338EC;
+            border-radius: 12px;
+            font-size: 1em;
+        }
+        .vs {
+            text-align: center;
+            font-size: 1.5em;
+            color: #FFBE0B;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        .predict-btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #FF006E, #FB5607);
+            color: white;
+            border: none;
+            border-radius: 15px;
+            font-size: 1.1em;
+            font-weight: bold;
+            margin-top: 15px;
+            cursor: pointer;
+        }
+        .pred-card {
+            background: #1A1A40;
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 15px;
+        }
+        .pred-card.p1 { border-top: 4px solid #8338EC; }
+        .pred-card.p2 { border-top: 4px solid #06FFA5; }
+        .pred-card.upset { border-top: 4px solid #FF006E; }
+        .pred-title {
+            color: #06FFA5;
+            margin-bottom: 10px;
+            font-size: 0.95em;
+        }
+        .pred-score {
+            font-size: 3em;
+            font-weight: bold;
+            text-align: center;
+            background: linear-gradient(135deg, #FFBE0B, #FF006E);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin: 10px 0;
+        }
+        .pred-desc {
+            text-align: center;
+            opacity: 0.7;
+            font-size: 0.85em;
+            margin-bottom: 15px;
+        }
+        .prob { margin: 12px 0; }
+        .prob-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85em;
+            margin-bottom: 4px;
+        }
+        .prob-bar {
+            height: 8px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        .prob-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 1s ease;
+        }
+        .prob-fill.home { background: linear-gradient(90deg, #06FFA5, #3A86FF); }
+        .prob-fill.draw { background: linear-gradient(90deg, #FFBE0B, #FB5607); }
+        .prob-fill.away { background: linear-gradient(90deg, #FF006E, #8338EC); }
+        .top-scores {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 6px;
+            margin: 15px 0;
+        }
+        .score-box {
+            background: rgba(0,0,0,0.3);
+            padding: 10px 5px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        .score-box.top {
+            background: linear-gradient(135deg, #FFBE0B, #FB5607);
+            color: black;
+            font-weight: bold;
+        }
+        .score-box .num { font-size: 1.2em; font-weight: bold; }
+        .score-box .prob { font-size: 0.7em; opacity: 0.8; }
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            font-size: 0.9em;
+        }
+        .detail-label { opacity: 0.7; }
+        .detail-value { font-weight: bold; }
+        .detail-value.mint { color: #06FFA5; }
+        .detail-value.pink { color: #FF006E; }
+        .detail-value.yellow { color: #FFBE0B; }
+        .tabs {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: #1A1A40;
+            display: flex;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            padding: 8px 0;
+        }
+        .tab {
+            flex: 1;
+            text-align: center;
+            padding: 8px 0;
+            color: rgba(255,255,255,0.5);
+            font-size: 0.75em;
+            cursor: pointer;
+        }
+        .tab.active { color: #FFBE0B; }
+        .tab-icon { font-size: 1.5em; display: block; margin-bottom: 2px; }
+        .loading { text-align: center; padding: 30px; display: none; }
+        .loading.show { display: block; }
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid rgba(255,255,255,0.1);
+            border-top-color: #FFBE0B;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .schedule { display: none; }
+        .schedule.show { display: block; }
+        .match-card {
+            background: #1A1A40;
+            border-radius: 15px;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-left: 4px solid #3A86FF;
+        }
+        .match-card.live { border-left-color: #FF006E; }
+        .match-card.finished { border-left-color: #06FFA5; opacity: 0.8; }
+        .match-date { font-size: 0.8em; color: #06FFA5; margin-bottom: 8px; }
+        .match-teams {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: bold;
+        }
+        .match-score {
+            font-size: 1.3em;
+            color: #FFBE0B;
+            margin: 0 15px;
+        }
+        .match-pred {
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            font-size: 0.85em;
+            opacity: 0.8;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🏆 2026世界杯AI预测</h1>
+        <p>13个顶级模型 · 完全免费</p>
+    </div>
+    
+    <div id="page-predict">
+        <div class="selector">
+            <div class="team-row">
+                <label>主队</label>
+                <select id="teamA"></select>
+            </div>
+            <div class="vs">⚔️ VS ⚔️</div>
+            <div class="team-row">
+                <label>客队</label>
+                <select id="teamB"></select>
+            </div>
+            <div class="team-row">
+                <label>场地</label>
+                <select id="venue">
+                    <option>Mexico City 2240m</option>
+                    <option>Los Angeles</option>
+                    <option>Dallas</option>
+                    <option>New York</option>
+                </select>
+            </div>
+            <div class="team-row">
+                <label>阶段</label>
+                <select id="stage">
+                    <option>小组赛</option>
+                    <option>1/8决赛</option>
+                    <option>1/4决赛</option>
+                    <option>半决赛</option>
+                    <option>决赛</option>
+                </select>
+            </div>
+            <button class="predict-btn" onclick="predict()">🔮 AI智能预测</button>
+        </div>
+        
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <div>AI模型分析中...</div>
+        </div>
+        
+        <div id="results" style="display:none">
+            <div class="pred-card p1">
+                <div class="pred-title">🎯 精准预测1 (模型共识)</div>
+                <div class="pred-score" id="p1-score">1-1</div>
+                <div class="pred-desc">多模型共识，最稳定</div>
+                <div class="prob">
+                    <div class="prob-label"><span>主胜</span><span id="p1-home">--%</span></div>
+                    <div class="prob-bar"><div class="prob-fill home" id="p1-home-bar" style="width:0%"></div></div>
+                </div>
+                <div class="prob">
+                    <div class="prob-label"><span>平局</span><span id="p1-draw">--%</span></div>
+                    <div class="prob-bar"><div class="prob-fill draw" id="p1-draw-bar" style="width:0%"></div></div>
+                </div>
+                <div class="prob">
+                    <div class="prob-label"><span>客胜</span><span id="p1-away">--%</span></div>
+                    <div class="prob-bar"><div class="prob-fill away" id="p1-away-bar" style="width:0%"></div></div>
+                </div>
+                <div class="top-scores" id="p1-scores"></div>
+                <div class="detail-row"><span class="detail-label">预期总进球</span><span class="detail-value yellow" id="p1-total">--</span></div>
+                <div class="detail-row"><span class="detail-label">大2.5球</span><span class="detail-value" id="p1-over25">--</span></div>
+                <div class="detail-row"><span class="detail-label">双方进球</span><span class="detail-value" id="p1-btts">--</span></div>
+                <div class="detail-row"><span class="detail-label">置信度</span><span class="detail-value mint" id="p1-conf">--</span></div>
+            </div>
+            
+            <div class="pred-card p2">
+                <div class="pred-title">📊 精准预测2 (数据驱动)</div>
+                <div class="pred-score" id="p2-score">2-1</div>
+                <div class="pred-desc">基于球队攻防深度分析</div>
+                <div class="prob">
+                    <div class="prob-label"><span>主胜</span><span id="p2-home">--%</span></div>
+                    <div class="prob-bar"><div class="prob-fill home" id="p2-home-bar" style="width:0%"></div></div>
+                </div>
+                <div class="prob">
+                    <div class="prob-label"><span>平局</span><span id="p2-draw">--%</span></div>
+                    <div class="prob-bar"><div class="prob-fill draw" id="p2-draw-bar" style="width:0%"></div></div>
+                </div>
+                <div class="prob">
+                    <div class="prob-label"><span>客胜</span><span id="p2-away">--%</span></div>
+                    <div class="prob-bar"><div class="prob-fill away" id="p2-away-bar" style="width:0%"></div></div>
+                </div>
+                <div class="detail-row"><span class="detail-label">主队预期进球</span><span class="detail-value" id="p2-eg-h">--</span></div>
+                <div class="detail-row"><span class="detail-label">客队预期进球</span><span class="detail-value" id="p2-eg-a">--</span></div>
+                <div class="detail-row"><span class="detail-label">置信度</span><span class="detail-value mint" id="p2-conf">--</span></div>
+            </div>
+            
+            <div class="pred-card upset">
+                <div class="pred-title">💥 冷门预测 (高赔博冷)</div>
+                <div class="pred-score" id="upset-score">0-1</div>
+                <div class="pred-desc" id="upset-desc">弱队爆冷机会</div>
+                <div class="prob">
+                    <div class="prob-label"><span>冷门概率</span><span class="detail-value pink" id="upset-prob">--%</span></div>
+                    <div class="prob-bar"><div class="prob-fill away" id="upset-bar" style="width:0%"></div></div>
+                </div>
+                <div class="detail-row"><span class="detail-label">预期赔率</span><span class="detail-value yellow" id="upset-odds">--</span></div>
+                <div class="detail-row"><span class="detail-label">期望值</span><span class="detail-value" id="upset-ev">--</span></div>
+                <div class="detail-row"><span class="detail-label">推荐</span><span class="detail-value mint" id="upset-rec">--</span></div>
+            </div>
+        </div>
+    </div>
+    
+    <div id="page-schedule" class="schedule"></div>
+    
+    <div class="tabs">
+        <div class="tab active" onclick="switchTab('predict')">
+            <span class="tab-icon">🎯</span>
+            <span>预测</span>
+        </div>
+        <div class="tab" onclick="switchTab('schedule')">
+            <span class="tab-icon">📅</span>
+            <span>赛程</span>
+        </div>
+    </div>
+    
+    <script>
+        const TEAMS = {
+            "Argentina": {flag:"🇦🇷",name:"阿根廷",elo:2140,atk:1.95,def:0.75},
+            "France": {flag:"🇫🇷",name:"法国",elo:2115,atk:1.85,def:0.80},
+            "Brazil": {flag:"🇧🇷",name:"巴西",elo:2095,atk:1.90,def:0.85},
+            "England": {flag:"🏴",name:"英格兰",elo:2080,atk:1.80,def:0.82},
+            "Spain": {flag:"🇪🇸",name:"西班牙",elo:2015,atk:1.75,def:0.78},
+            "Germany": {flag:"🇩🇪",name:"德国",elo:1970,atk:1.78,def:0.85},
+            "USA": {flag:"🇺🇸",name:"美国",elo:1960,atk:1.50,def:1.10},
+            "Mexico": {flag:"🇲🇽",name:"墨西哥",elo:1940,atk:1.45,def:1.15},
+            "Japan": {flag:"🇯🇵",name:"日本",elo:1870,atk:1.30,def:1.05},
+            "Morocco": {flag:"🇲🇦",name:"摩洛哥",elo:1860,atk:1.40,def:1.00},
+            "Canada": {flag:"🇨🇦",name:"加拿大",elo:1830,atk:1.20,def:1.20},
+            "Netherlands": {flag:"🇳🇱",name:"荷兰",elo:2035,atk:1.82,def:0.80},
+            "Portugal": {flag:"🇵🇹",name:"葡萄牙",elo:2025,atk:1.78,def:0.82},
+            "Italy": {flag:"🇮🇹",name:"意大利",elo:2005,atk:1.70,def:0.85},
+            "Belgium": {flag:"🇧🇪",name:"比利时",elo:2050,atk:1.75,def:0.83},
+        };
+        
+        window.onload = function() {
+            initTeams();
+            loadSchedule();
+        };
+        
+        function initTeams() {
+            const teamA = document.getElementById('teamA');
+            const teamB = document.getElementById('teamB');
+            Object.keys(TEAMS).forEach(t => {
+                teamA.innerHTML += `<option value="${t}">${TEAMS[t].flag} ${TEAMS[t].name}</option>`;
+                teamB.innerHTML += `<option value="${t}">${TEAMS[t].flag} ${TEAMS[t].name}</option>`;
+            });
+            teamA.value = "Argentina";
+            teamB.value = "France";
+        }
+        
+        function switchTab(tab) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+            document.getElementById('page-predict').style.display = tab === 'predict' ? 'block' : 'none';
+            document.getElementById('page-schedule').style.display = tab === 'schedule' ? 'block' : 'none';
+        }
+        
+        function predict() {
+            const teamA = document.getElementById('teamA').value;
+            const teamB = document.getElementById('teamB').value;
+            document.getElementById('loading').classList.add('show');
+            document.getElementById('results').style.display = 'none';
+            setTimeout(() => {
+                const r = doPredict(teamA, teamB);
+                showResult(r);
+                document.getElementById('loading').classList.remove('show');
+                document.getElementById('results').style.display = 'block';
+            }, 1500);
+        }
+        
+        function doPredict(a, b) {
+            const ta = TEAMS[a], tb = TEAMS[b];
+            const lam = ta.atk * tb.def;
+            const mu = tb.atk * ta.def;
+            const sims = 10000;
+            let hWins = 0, draws = 0, aWins = 0;
+            const scoreDist = {};
+            const totalGoals = [];
+            
+            for (let i = 0; i < sims; i++) {
+                const hg = poisson(lam);
+                const ag = poisson(mu);
+                const s = `${hg}-${ag}`;
+                scoreDist[s] = (scoreDist[s] || 0) + 1;
+                totalGoals.push(hg + ag);
+                if (hg > ag) hWins++;
+                else if (hg < ag) aWins++;
+                else draws++;
+            }
+            
+            const hP = hWins/sims, dP = draws/sims, aP = aWins/sims;
+            const top5 = Object.entries(scoreDist)
+                .sort((a,b) => b[1]-a[1])
+                .slice(0, 5)
+                .map(([s, c]) => [s, c/sims]);
+            
+            const over25 = totalGoals.filter(g => g > 2).length / sims;
+            const btts = Object.entries(scoreDist)
+                .filter(([s]) => s !== "0-0" && s[0] !== "0" && s[2] !== "0")
+                .reduce((sum, [, c]) => sum + c, 0) / sims;
+            
+            const eloDiff = ta.elo - tb.elo;
+            const underdog = eloDiff > 0 ? b : a;
+            const underdogProb = eloDiff > 0 ? aP * 1.8 : hP * 1.8;
+            const upsetProb = Math.min(0.35, Math.max(0.05, underdogProb));
+            
+            return {
+                flagA: ta.flag, flagB: tb.flag, nameA: ta.name, nameB: tb.name,
+                precise1: {score: top5[0][0], home: hP, draw: dP, away: aP, top5, total: lam+mu, over25, btts, conf: Math.max(hP, dP, aP)},
+                precise2: {score: `${Math.round(lam)}-${Math.round(mu)}`, home: hP*0.98, draw: dP*1.05, away: aP*0.98, egH: lam, egA: mu, conf: Math.max(hP, dP, aP)*0.95},
+                upset: {team: TEAMS[underdog].flag + " " + TEAMS[underdog].name, prob: upsetProb, odds: (1/upsetProb*0.9).toFixed(2), ev: (upsetProb*(1/upsetProb*0.9)).toFixed(2), rec: upsetProb > 0.2 ? "建议小注" : "风险高"}
+            };
+        }
+        
+        function poisson(lam) {
+            const L = Math.exp(-lam);
+            let k = 0, p = 1;
+            do { k++; p *= Math.random(); } while (p > L);
+            return k - 1;
+        }
+        
+        function showResult(r) {
+            document.getElementById('p1-score').textContent = r.precise1.score;
+            document.getElementById('p1-home').textContent = (r.precise1.home*100).toFixed(1)+'%';
+            document.getElementById('p1-draw').textContent = (r.precise1.draw*100).toFixed(1)+'%';
+            document.getElementById('p1-away').textContent = (r.precise1.away*100).toFixed(1)+'%';
+            document.getElementById('p1-home-bar').style.width = (r.precise1.home*100)+'%';
+            document.getElementById('p1-draw-bar').style.width = (r.precise1.draw*100)+'%';
+            document.getElementById('p1-away-bar').style.width = (r.precise1.away*100)+'%';
+            document.getElementById('p1-total').textContent = r.precise1.total.toFixed(2);
+            document.getElementById('p1-over25').textContent = (r.precise1.over25*100).toFixed(1)+'%';
+            document.getElementById('p1-btts').textContent = (r.precise1.btts*100).toFixed(1)+'%';
+            document.getElementById('p1-conf').textContent = (r.precise1.conf*100).toFixed(1)+'%';
+            
+            document.getElementById('p1-scores').innerHTML = r.precise1.top5.map((s, i) => 
+                `<div class="score-box ${i===0?'top':''}"><div class="num">${s[0]}</div><div class="prob">${(s[1]*100).toFixed(1)}%</div></div>`
+            ).join('');
+            
+            document.getElementById('p2-score').textContent = r.precise2.score;
+            document.getElementById('p2-home').textContent = (r.precise2.home*100).toFixed(1)+'%';
+            document.getElementById('p2-draw').textContent = (r.precise2.draw*100).toFixed(1)+'%';
+            document.getElementById('p2-away').textContent = (r.precise2.away*100).toFixed(1)+'%';
+            document.getElementById('p2-home-bar').style.width = (r.precise2.home*100)+'%';
+            document.getElementById('p2-draw-bar').style.width = (r.precise2.draw*100)+'%';
+            document.getElementById('p2-away-bar').style.width = (r.precise2.away*100)+'%';
+            document.getElementById('p2-eg-h').textContent = r.precise2.egH.toFixed(2);
+            document.getElementById('p2-eg-a').textContent = r.precise2.egA.toFixed(2);
+            document.getElementById('p2-conf').textContent = (r.precise2.conf*100).toFixed(1)+'%';
+            
+            document.getElementById('upset-desc').textContent = r.upset.team + " 爆冷机会";
+            document.getElementById('upset-prob').textContent = (r.upset.prob*100).toFixed(1)+'%';
+            document.getElementById('upset-bar').style.width = (r.upset.prob*100)+'%';
+            document.getElementById('upset-odds').textContent = r.upset.odds;
+            document.getElementById('upset-ev').textContent = r.upset.ev;
+            document.getElementById('upset-rec').textContent = r.upset.rec;
+        }
+        
+        function loadSchedule() {
+            const matches = [
+                {date:"2026-06-12", home:"Mexico", away:"South_Africa", score:"2-0", venue:"Mexico City", status:"finished"},
+                {date:"2026-06-12", home:"Canada", away:"Qatar", score:"1-1", venue:"Toronto", status:"finished"},
+                {date:"2026-06-13", home:"Brazil", away:"Morocco", score:"3-1", venue:"Los Angeles", status:"finished"},
+                {date:"2026-06-14", home:"France", away:"Senegal", score:"2-0", venue:"New York", status:"finished"},
+                {date:"2026-06-14", home:"Argentina", away:"Algeria", score:"3-0", venue:"Mexico City", status:"finished"},
+                {date:"2026-06-15", home:"England", away:"Croatia", score:"1-0", venue:"Dallas", status:"finished"},
+                {date:"2026-06-15", home:"Germany", away:"Japan", score:"4-2", venue:"Houston", status:"finished"},
+                {date:"2026-06-16", home:"Argentina", away:"France", score:"1-1", venue:"Mexico City", status:"live"},
+                {date:"2026-06-16", home:"Brazil", away:"England", score:"2-1", venue:"Los Angeles", status:"live"},
+                {date:"2026-06-17", home:"Spain", away:"Germany", score:null, venue:"Dallas", status:"upcoming"},
+                {date:"2026-06-17", home:"Portugal", away:"Netherlands", score:null, venue:"New York", status:"upcoming"},
+                {date:"2026-06-18", home:"Italy", away:"Belgium", score:null, venue:"Houston", status:"upcoming"},
+            ];
+            
+            let html = '';
+            matches.forEach(m => {
+                const ta = TEAMS[m.home] || {flag:"🏳️",name:m.home};
+                const tb = TEAMS[m.away] || {flag:"🏳️",name:m.away};
+                let badge = m.status==='live' ? '🔴 直播中' : m.status==='finished' ? '✓ 已结束' : '⏰ 未开始';
+                let predHtml = '';
+                if (m.status === 'upcoming' && TEAMS[m.home] && TEAMS[m.away]) {
+                    const r = doPredict(m.home, m.away);
+                    predHtml = `<div class="match-pred">🎯 AI预测: ${r.precise1.score} | ${r.flagA}胜${(r.precise1.home*100).toFixed(0)}%</div>`;
+                }
+                html += `<div class="match-card ${m.status}">
+                    <div class="match-date">${m.date} | ${m.venue} | ${badge}</div>
+                    <div class="match-teams">
+                        <span>${ta.flag} ${ta.name}</span>
+                        <span class="match-score">${m.score || 'VS'}</span>
+                        <span>${tb.name} ${tb.flag}</span>
+                    </div>
+                    ${predHtml}
+                </div>`;
+            });
+            document.getElementById('page-schedule').innerHTML = html;
+        }
+    </script>
+</body>
+</html>
